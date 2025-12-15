@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herramienta Diagnóstica de Diplopía</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #495057;
+        }
+        
+        .nav-tab.active {
+            background: white;
+            color: #2c3e50;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .nav-tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+        
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .question-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .question-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        
+        .diagnosis-result {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .anatomy-diagram {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .nerve-box {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px;
+            text-align: center;
+            min-width: 200px;
+            transition: all 0.3s ease;
+        }
+        
+        .nerve-box:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+        
+        .nerve-box h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .symptom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .radio-group {
+            margin: 10px 0;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .radio-option:hover {
+            background-color: #f0f4ff;
+        }
+        
+        .radio-option input[type="radio"] {
+            margin-right: 10px;
+            scale: 1.2;
+            cursor: pointer;
+        }
+        
+        .radio-option label {
+            cursor: pointer;
+            flex: 1;
+            user-select: none;
+        }
+        
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .flowchart-step {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .experimental-subsection {
+            display: block;
+        }
+        
+        .parks-eye-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+            height: 80px;
+        }
+        
+        .parks-eye {
+            width: 60px;
+            height: 40px;
+            background: #f8f9fa;
+            border: 2px solid #333;
+            border-radius: 30px;
+            position: relative;
+            margin: 0 20px;
+        }
+        
+        .parks-pupil {
+            width: 12px;
+            height: 12px;
+            background: #333;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* Botón flotante para referencia anatómica */
+        .floating-anatomy-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .floating-anatomy-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        
+        .floating-anatomy-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Overlay para la imagen anatómica */
+        .anatomy-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            z-index: 2000;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .anatomy-overlay.active {
+            display: block;
+        }
+        
+        .anatomy-image-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            height: auto;
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease-out;
+            z-index: 2001;
+            max-height: 80vh;
+            overflow: hidden;
+            resize: both;
+            min-width: 200px;
+            min-height: 150px;
+            pointer-events: auto;
+        }
+        
+        .anatomy-image-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            display: block;
+            transition: transform 0.1s ease;
+            transform-origin: top left;
+            cursor: grab;
+        }
+        
+        .anatomy-image-container img:active {
+            cursor: grabbing;
+        }
+        
+        .anatomy-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background: #e74c3c;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+        
+        .anatomy-close-btn:hover {
+            background: #c0392b;
+        }
+        
+        .anatomy-title {
+            text-align: center;
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 1rem;
+            padding-right: 40px;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        /* Tooltip para el botón flotante */
+        .floating-anatomy-btn::before {
+            content: "Referencia Anatómica";
+            position: absolute;
+            right: 70px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .floating-anatomy-btn:hover::before {
+            opacity: 1;
+        }
+        
+        /* Flecha del tooltip */
+        .floating-anatomy-btn::after {
+            content: "";
+            position: absolute;
+            right: 60px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 6px solid transparent;
+            border-left-color: #333;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .floating-anatomy-btn:hover::after {
+            opacity: 1;
+        }
+        
+        .arrow {
+            font-size: 2rem;
+            color: #667eea;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Herramienta Diagnóstica de Diplopía</h1>
+            <p>Basada en la clase de la Dra. Alejandra Eris sobre trastornos de la motilidad ocular</p>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('intro')">📚 Introducción</button>
+            <button class="nav-tab" onclick="showSection('anatomy')">🧠 Anatomía</button>
+            <button class="nav-tab" onclick="showSection('assessment')">❓ Evaluación</button>
+            <button class="nav-tab" onclick="showSection('diagnosis')">🩺 Diagnóstico</button>
+            <button class="nav-tab" onclick="showSection('summary')">📋 Resumen Médico</button>
+            <button class="nav-tab" onclick="showSection('experimental')">🧪 Experimental</button>
+            <button class="nav-tab" onclick="showSection('simulator')">🎮 Simulador</button>
+        </div>
+        
+        <div class="content">
+            <!-- Introducción -->
+            <div id="intro" class="section active">
+                <h2>¿Qué es la Diplopía?</h2>
+                <div class="card" style="color: #2c3e50;">
+                    <h3>Definición</h3>
+                    <p>La diplopía es la <strong>visión doble</strong> - cuando una persona ve dos imágenes de un solo objeto.</p>
+                </div>
+                
+                <div class="card" style="color: #2c3e50;">
+                    <h3>Clasificación Fundamental</h3>
+                    <div class="symptom-grid">
+                        <div>
+                            <h4>🔍 Diplopía Monocular</h4>
+                            <p>• Persiste con UN ojo abierto<br>
+                            • Causas: oftalmológicas<br>
+                            • Astigmatismo, cataratas, ojo seco</p>
+                        </div>
+                        <div>
+                            <h4>👀 Diplopía Binocular</h4>
+                            <p>• Solo con AMBOS ojos abiertos<br>
+                            • Causas: neurológicas<br>
+                            • Parálisis de nervios craneales</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>⚠️ Primera pregunta clave:</strong> "¿La diplopía ocurre con ambos ojos abiertos o solo con uno?"
+                </div>
+                
+                <div class="card" style="color: #2c3e50;">
+                    <h3>Tipos de Separación de Imágenes</h3>
+                    <div class="symptom-grid">
+                        <div><strong>Horizontal:</strong> Una imagen al lado de la otra</div>
+                        <div><strong>Vertical:</strong> Una imagen arriba de la otra</div>
+                        <div><strong>Oblicua:</strong> Imágenes en diagonal</div>
+                        <div><strong>Torsional:</strong> Imágenes rotadas/torcidas</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Anatomía -->
+            <div id="anatomy" class="section">
+                <h2>Anatomía de los Nervios Oculomotores</h2>
+                
+                <div class="anatomy-diagram">
+                    <div class="nerve-box">
+                        <h4>III Par (Oculomotor)</h4>
+                        <p><strong>Músculos:</strong><br>
+                        • Recto superior<br>
+                        • Recto inferior<br>
+                        • Recto medial<br>
+                        • Oblicuo inferior<br>
+                        • Elevador del párpado<br>
+                        <strong>+ Pupila (parasimpático)</strong></p>
+                    </div>
+                    
+                    <div class="nerve-box">
+                        <h4>IV Par (Troclear)</h4>
+                        <p><strong>Músculo:</strong><br>
+                        • Oblicuo superior<br><br>
+                        <strong>Movimiento:</strong><br>
+                        Inferior + abducción + rotación nasal</p>
+                    </div>
+                    
+                    <div class="nerve-box">
+                        <h4>VI Par (Abducens)</h4>
+                        <p><strong>Músculo:</strong><br>
+                        • Recto lateral<br><br>
+                        <strong>Movimiento:</strong><br>
+                        Abducción (hacia afuera)</p>
+                    </div>
+                </div>
+                
+                <div class="card" style="color: #2c3e50;">
+                    <h3>Síndrome del Seno Cavernoso</h3>
+                    <p>Estructura venosa que puede afectar múltiples nervios craneales simultáneamente:</p>
+                    <ul>
+                        <li><strong>Nervios afectados:</strong> III, IV, VI, V1, V2</li>
+                        <li><strong>Causas principales:</strong> 63% tumoral, 20% vascular, 13% Tolosa-Hunt</li>
+                        <li><strong>Presentación:</strong> Neuropatía craneal múltiple + síndrome de Horner</li>
+                    </ul>
+                </div>
+                
+                <div class="card" style="color: #2c3e50;">
+                    <h3>Causas por Nervio Craneal</h3>
+                    <div class="symptom-grid">
+                        <div>
+                            <h4>III Par</h4>
+                            <p>1. Microvascular (50%)<br>
+                            2. Idiopática<br>
+                            3. Aneurismática (9%)<br>
+                            4. Tumoral (7%)</p>
+                        </div>
+                        <div>
+                            <h4>IV Par</h4>
+                            <p>1. Congénita (38%)<br>
+                            2. Traumática<br>
+                            3. Microvascular<br>
+                            4. Idiopática</p>
+                        </div>
+                        <div>
+                            <h4>VI Par</h4>
+                            <p>1. Microvascular (45%)<br>
+                            2. Traumática (15%)<br>
+                            3. Desmielinizante (7.5%)<br>
+                            4. Tumoral (2%)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Evaluación -->
+            <div id="assessment" class="section">
+                <h2>Evaluación del Paciente</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="assessmentProgress" style="width: 0%"></div>
+                </div>
+                
+                <div id="questionContainer">
+                    <!-- Las preguntas se generarán dinámicamente -->
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="nextQuestion()" id="nextBtn" style="display: none;">Siguiente</button>
+                    <button class="btn btn-success" onclick="generateDiagnosis()" id="diagnosisBtn" style="display: none;">Generar Diagnóstico</button>
+                </div>
+            </div>
+            
+            <!-- Diagnóstico -->
+            <div id="diagnosis" class="section">
+                <h2>Resultado del Diagnóstico</h2>
+                <div id="diagnosisResult">
+                    <p>Complete la evaluación para obtener un diagnóstico preliminar.</p>
+                </div>
+            </div>
+            
+            <!-- Resumen Médico -->
+            <div id="summary" class="section">
+                <h2>📋 Resumen para Nota Médica</h2>
+                <div id="medicalSummary">
+                    <p>Complete la evaluación para generar el resumen médico.</p>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="copyToClipboard()" id="copyBtn" style="display: none;">📋 Copiar Resumen</button>
+                </div>
+            </div>
+            
+            <!-- Experimental -->
+            <div id="experimental" class="section">
+                <h2>🧪 Herramientas Experimentales</h2>
+                
+                <div class="nav-tabs" style="margin: 20px 0; background: #f0f4ff;">
+                    <button class="nav-tab" onclick="showExperimentalSection('reference')" id="refTab" style="flex: 1;">📚 Guía de Referencia</button>
+                    <button class="nav-tab" onclick="showExperimentalSection('reverse')" id="reverseTab" style="flex: 1;">🔄 Algoritmo Inverso</button>
+                    <button class="nav-tab" onclick="showExperimentalSection('parks')" id="parksTab" style="flex: 1;">🧪 Test de Parks-Bielschowsky</button>
+                </div>
+                
+                <!-- Guía de Referencia -->
+                <div id="reference" class="experimental-subsection">
+                    <h3>📚 Guía de Referencia Rápida</h3>
+                    
+                    <div class="card" style="color: #2c3e50;">
+                        <h4>Diagnóstico Diferencial por Síntomas</h4>
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+                                <thead>
+                                    <tr style="background: #667eea; color: white;">
+                                        <th style="padding: 12px; border: 1px solid #ddd;">Síntoma Principal</th>
+                                        <th style="padding: 12px; border: 1px solid #ddd;">III Par</th>
+                                        <th style="padding: 12px; border: 1px solid #ddd;">IV Par</th>
+                                        <th style="padding: 12px; border: 1px solid #ddd;">VI Par</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Ptosis</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd; background: #e8f5e8;">✓ Siempre presente</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">✗ Ausente</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">✗ Ausente</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Pupila dilatada</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd; background: #ffebee;">⚠️ 80% casos</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">✗ Nunca</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">✗ Nunca</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Diplopía horizontal</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">± Variable</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">✗ Rara</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd; background: #e8f5e8;">✓ Característica</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Diplopía vertical</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd; background: #e8f5e8;">✓ Común</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd; background: #e8f5e8;">✓ Característica</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">✗ Rara</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">Tortícolis</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">✗ Rara</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd; background: #e8f5e8;">✓ Muy común</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">± Ocasional</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="symptom-grid">
+                        <div class="card" style="color: #2c3e50;">
+                            <h4>🚨 Signos de Alarma</h4>
+                            <ul style="color: #d32f2f;">
+                                <li><strong>III Par + Pupila:</strong> Aneurisma hasta demostrar lo contrario</li>
+                                <li><strong>Diplopía bilateral:</strong> Miastenia gravis, Graves, Miller Fisher</li>
+                                <li><strong>Progresión rápida:</strong> Proceso expansivo, vascular</li>
+                                <li><strong>Cefalea intensa:</strong> Aneurisma, meningitis</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="card" style="color: #2c3e50;">
+                            <h4>📊 Causas por Edad</h4>
+                            <p><strong>< 40 años:</strong> Trauma, congénito, desmielinizante</p>
+                            <p><strong>40-60 años:</strong> Tumor, microvascular, trauma</p>
+                            <p><strong>> 60 años:</strong> Microvascular (diabetes, HTA)</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="color: #2c3e50;">
+                        <h4>🔬 Algoritmo de Neuroimagen</h4>
+                        <div class="flowchart">
+                            <div class="flowchart-step">III Par con pupila</div>
+                            <div class="arrow">↓</div>
+                            <div class="flowchart-step" style="background: #ffebee;">Neuroimagen URGENTE</div>
+                            <div class="arrow">↓</div>
+                            <div class="flowchart-step">AngioCT o AngiRM</div>
+                        </div>
+                        
+                        <div style="margin: 20px 0;">
+                            <p><strong>Otras indicaciones de neuroimagen:</strong></p>
+                            <ul>
+                                <li>Paciente < 50 años sin factores de riesgo</li>
+                                <li>No mejora en 2-3 meses</li>
+                                <li>Progresión de síntomas</li>
+                                <li>Múltiples nervios craneales</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Algoritmo Inverso -->
+                <div id="reverse" class="experimental-subsection" style="display: none;">
+                    <h3>🔄 Algoritmo Inverso - De Diagnóstico a Síntomas</h3>
+                    
+                    <div class="card" style="color: #2c3e50;">
+                        <h4>Selecciona el diagnóstico para ver los síntomas esperados</h4>
+                        <div style="text-align: center; margin: 20px 0;">
+                            <label><strong>Nervio Craneal Afectado:</strong></label>
+                            <select id="nerveSelection" onchange="generateReverseSymptoms()" style="margin: 10px; padding: 8px; font-size: 16px;">
+                                <option value="">-- Selecciona un nervio --</option>
+                                <option value="cn3-complete">III Par - Parálisis Completa</option>
+                                <option value="cn3-partial">III Par - Parálisis Parcial (sin pupila)</option>
+                                <option value="cn4">IV Par - Troclear</option>
+                                <option value="cn6">VI Par - Abducens</option>
+                                <option value="multiple">Múltiples Nervios (Seno Cavernoso)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="reverseResults" style="display: none;">
+                        <!-- Los resultados se generarán aquí -->
+                    </div>
+                    
+                    <div class="card" style="background: #e8f5e8; border-left: 4px solid #27ae60;">
+                        <h4>🎯 Uso Clínico del Algoritmo Inverso</h4>
+                        <p>Esta herramienta es útil para:</p>
+                        <ul>
+                            <li><strong>Educación:</strong> Entender qué buscar en cada parálisis</li>
+                            <li><strong>Verificación:</strong> Confirmar si los síntomas coinciden con el diagnóstico</li>
+                            <li><strong>Diagnóstico diferencial:</strong> Comparar patrones entre nervios</li>
+                            <li><strong>Casos atípicos:</strong> Identificar presentaciones incompletas</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Test de Parks-Bielschowsky -->
+                <div id="parks" class="experimental-subsection" style="display: none;">
+                    <h3>🧪 Test de Parks-Bielschowsky Virtual</h3>
+                    
+                    <div class="card" style="color: #2c3e50;">
+                        <h4>Instrucciones</h4>
+                        <p>El test de Parks-Bielschowsky se utiliza principalmente para diagnosticar parálisis del IV par craneal (oblicuo superior). Sigue estos tres pasos:</p>
+                        <ol>
+                            <li><strong>Paso 1:</strong> Identifica qué ojo está más alto (hipertropia)</li>
+                            <li><strong>Paso 2:</strong> Determina si la hipertropia aumenta mirando izquierda o derecha</li>
+                            <li><strong>Paso 3:</strong> Inclina la cabeza y observa si la hipertropia cambia</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="card" style="color: #2c3e50;">
+                        <h4>Simulación Interactiva</h4>
+                        <div style="text-align: center; margin: 20px 0;">
+                            <label><strong>Selecciona el caso a simular:</strong></label>
+                            <select id="parksCase" onchange="updateParksSimulation()" style="margin: 10px; padding: 8px;">
+                                <option value="normal">Normal</option>
+                                <option value="cn4-right">Parálisis IV par derecho</option>
+                                <option value="cn4-left">Parálisis IV par izquierdo</option>
+                            </select>
+                        </div>
+                        
+                        <div id="parksSteps">
+                            <div class="symptom-grid">
+                                <div class="question-card">
+                                    <h4>Paso 1: Mirada Primaria</h4>
+                                    <div id="step1" class="parks-eye-display">
+                                        <!-- Ojos en posición primaria -->
+                                    </div>
+                                    <p id="step1-question">¿Qué ojo está más alto?</p>
+                                    <div class="radio-group">
+                                        <label><input type="radio" name="parks1" value="right"> Ojo derecho</label>
+                                        <label><input type="radio" name="parks1" value="left"> Ojo izquierdo</label>
+                                        <label><input type="radio" name="parks1" value="neither"> Ninguno (alineados)</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="question-card">
+                                    <h4>Paso 2: Mirada Lateral</h4>
+                                    <div style="display: flex; justify-content: space-around; margin: 15px 0;">
+                                        <div>
+                                            <p><strong>Mirando Izquierda</strong></p>
+                                            <div id="step2-left" class="parks-eye-display"></div>
+                                        </div>
+                                        <div>
+                                            <p><strong>Mirando Derecha</strong></p>
+                                            <div id="step2-right" class="parks-eye-display"></div>
+                                        </div>
+                                    </div>
+                                    <p>¿En qué dirección empeora la hipertropia?</p>
+                                    <div class="radio-group">
+                                        <label><input type="radio" name="parks2" value="left"> Mirando izquierda</label>
+                                        <label><input type="radio" name="parks2" value="right"> Mirando derecha</label>
+                                        <label><input type="radio" name="parks2" value="same"> Igual en ambas</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="question-card">
+                                <h4>Paso 3: Inclinación de Cabeza</h4>
+                                <div style="display: flex; justify-content: space-around; margin: 15px 0;">
+                                    <div>
+                                        <p><strong>Cabeza a Izquierda</strong></p>
+                                        <div id="step3-left" class="parks-eye-display" style="transform: rotate(-10deg);"></div>
+                                    </div>
+                                    <div>
+                                        <p><strong>Cabeza a Derecha</strong></p>
+                                        <div id="step3-right" class="parks-eye-display" style="transform: rotate(10deg);"></div>
+                                    </div>
+                                </div>
+                                <p>¿Hacia qué lado empeora la hipertropia al inclinar la cabeza?</p>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="parks3" value="left"> Inclinando a izquierda</label>
+                                    <label><input type="radio" name="parks3" value="right"> Inclinando a derecha</label>
+                                    <label><input type="radio" name="parks3" value="same"> No cambia</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin: 20px 0;">
+                            <button class="btn" onclick="evaluateParksTest()">🔍 Evaluar Respuestas</button>
+                        </div>
+                        
+                        <div id="parksResult" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Simulador -->
+            <div id="simulator" class="section">
+                <h2>Simulador de Parálisis Oculares</h2>
+                <div class="card" style="color: #2c3e50;">
+                    <h3>Configurar Simulación</h3>
+                    <div class="symptom-grid">
+                        <div>
+                            <label><strong>Nervio Afectado:</strong></label>
+                            <select id="nerveSelect" onchange="updateSimulation()">
+                                <option value="none">Normal</option>
+                                <option value="cn3-complete">III Par - Completo</option>
+                                <option value="cn3-partial">III Par - Parcial</option>
+                                <option value="cn4">IV Par</option>
+                                <option value="cn6">VI Par</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label><strong>Afectación Pupilar:</strong></label>
+                            <input type="checkbox" id="pupilCheck" onchange="updateSimulation()"> Sí
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="simulationResult" class="diagnosis-result">
+                    <h3>Vista Simulada</h3>
+                    <div id="eyeSimulation">
+                        <p>Seleccione una configuración para ver la simulación</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Botón flotante para referencia anatómica -->
+    <button class="floating-anatomy-btn" onclick="toggleAnatomyOverlay()" title="Ver referencia anatómica">
+        👁️
+    </button>
+    
+    <!-- Overlay para imagen anatómica -->
+    <div class="anatomy-overlay" id="anatomyOverlay">
+        <div class="anatomy-image-container">
+            <button class="anatomy-close-btn" onclick="closeAnatomyOverlay()">×</button>
+            <h3 class="anatomy-title">👁️ Músculos Extraoculares - Referencia Anatómica</h3>
+            <img src="IMAGENOJO.jpg" alt="Anatomía de los músculos oculares" id="anatomyImage">
+            <div style="text-align: center; margin-top: 15px; color: #666; font-size: 0.9rem;">
+                <p>🔍 Scroll: Zoom | 🖱️ Drag: Mover | ESC: Cerrar</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentQuestion = 0;
+        let answers = {};
+        
+        const questions = [
+            {
+                id: 'monocular_binocular',
+                question: '¿La diplopía ocurre con ambos ojos abiertos o persiste con un solo ojo?',
+                options: [
+                    { value: 'binocular', text: 'Solo con ambos ojos abiertos (desaparece al cerrar cualquier ojo)' },
+                    { value: 'monocular', text: 'Persiste con un solo ojo abierto' }
+                ],
+                critical: true
+            },
+            {
+                id: 'image_separation',
+                question: '¿Cómo están separadas las imágenes?',
+                options: [
+                    { value: 'horizontal', text: 'Horizontal (una al lado de la otra)' },
+                    { value: 'vertical', text: 'Vertical (una arriba de la otra)' },
+                    { value: 'oblique', text: 'Oblicua (en diagonal)' },
+                    { value: 'torsional', text: 'Torsional (rotadas/torcidas)' }
+                ],
+                condition: () => answers.monocular_binocular === 'binocular'
+            },
+            {
+                id: 'distance_near',
+                question: '¿La diplopía empeora más de lejos o de cerca?',
+                options: [
+                    { value: 'distance', text: 'Empeora de lejos' },
+                    { value: 'near', text: 'Empeora de cerca' },
+                    { value: 'equal', text: 'Igual en ambas distancias' }
+                ],
+                condition: () => answers.monocular_binocular === 'binocular'
+            },
+            {
+                id: 'gaze_direction',
+                question: '¿En qué dirección de la mirada empeora la diplopía?',
+                options: [
+                    { value: 'up', text: 'Mirando hacia arriba' },
+                    { value: 'down', text: 'Mirando hacia abajo' },
+                    { value: 'left', text: 'Mirando hacia la izquierda' },
+                    { value: 'right', text: 'Mirando hacia la derecha' },
+                    { value: 'none', text: 'No varía con la dirección' }
+                ],
+                condition: () => answers.monocular_binocular === 'binocular'
+            },
+            {
+                id: 'ptosis',
+                question: '¿Hay caída del párpado (ptosis)?',
+                options: [
+                    { value: 'yes', text: 'Sí, hay ptosis' },
+                    { value: 'no', text: 'No hay ptosis' }
+                ],
+                condition: () => answers.monocular_binocular === 'binocular'
+            },
+            {
+                id: 'pupil',
+                question: '¿Hay alteración pupilar (midriasis)?',
+                options: [
+                    { value: 'yes', text: 'Sí, pupila dilatada' },
+                    { value: 'no', text: 'Pupila normal' }
+                ],
+                condition: () => answers.monocular_binocular === 'binocular'
+            },
+            {
+                id: 'head_tilt',
+                question: '¿Hay inclinación compensadora de la cabeza?',
+                options: [
+                    { value: 'yes', text: 'Sí, inclina la cabeza' },
+                    { value: 'no', text: 'No hay inclinación' }
+                ],
+                condition: () => answers.monocular_binocular === 'binocular'
+            },
+            {
+                id: 'age',
+                question: '¿Cuál es la edad del paciente?',
+                options: [
+                    { value: 'young', text: 'Menor de 40 años' },
+                    { value: 'middle', text: '40-60 años' },
+                    { value: 'elderly', text: 'Mayor de 60 años' }
+                ],
+                condition: () => answers.monocular_binocular === 'binocular'
+            },
+            {
+                id: 'onset',
+                question: '¿Cómo fue el inicio de los síntomas?',
+                options: [
+                    { value: 'acute', text: 'Agudo (horas a días)' },
+                    { value: 'subacute', text: 'Subagudo (semanas)' },
+                    { value: 'chronic', text: 'Crónico (meses a años)' }
+                ],
+                condition: () => answers.monocular_binocular === 'binocular'
+            }
+        ];
+        
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remover clase active de todas las pestañas
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Agregar clase active a la pestaña correspondiente
+            event.target.classList.add('active');
+            
+            // Si es la sección de evaluación, inicializar
+            if (sectionId === 'assessment') {
+                resetAssessment();
+            }
+        }
+        
+        function resetAssessment() {
+            currentQuestion = 0;
+            answers = {};
+            showCurrentQuestion();
+        }
+        
+        function showCurrentQuestion() {
+            const container = document.getElementById('questionContainer');
+            const progress = document.getElementById('assessmentProgress');
+            const nextBtn = document.getElementById('nextBtn');
+            const diagnosisBtn = document.getElementById('diagnosisBtn');
+            
+            // Filtrar preguntas según condiciones
+            const validQuestions = questions.filter(q => !q.condition || q.condition());
+            
+            if (currentQuestion >= validQuestions.length) {
+                // Todas las preguntas respondidas
+                container.innerHTML = '<div class="card"><h3>✅ Evaluación Completada</h3><p>Haga clic en "Generar Diagnóstico" para ver los resultados.</p></div>';
+                nextBtn.style.display = 'none';
+                diagnosisBtn.style.display = 'inline-block';
+                progress.style.width = '100%';
+                return;
+            }
+            
+            const question = validQuestions[currentQuestion];
+            
+            // Actualizar barra de progreso
+            const progressPercent = (currentQuestion / validQuestions.length) * 100;
+            progress.style.width = progressPercent + '%';
+            
+            // Crear HTML de la pregunta
+            let html = `
+                <div class="question-card">
+                    <h3>Pregunta ${currentQuestion + 1} de ${validQuestions.length}</h3>
+                    <p style="font-size: 1.1rem; margin: 15px 0;"><strong>${question.question}</strong></p>
+                    <div class="radio-group">
+            `;
+            
+            question.options.forEach((option, index) => {
+                html += `
+                    <div class="radio-option" onclick="selectOptionByClick('${question.id}', '${option.value}', ${currentQuestion}, ${index})">
+                        <input type="radio" name="q${currentQuestion}" value="${option.value}" id="q${currentQuestion}_${index}"
+                               onchange="selectAnswer('${question.id}', '${option.value}')">
+                        <label for="q${currentQuestion}_${index}">${option.text}</label>
+                    </div>
+                `;
+            });
+            
+            html += '</div></div>';
+            
+            container.innerHTML = html;
+            
+            // Mostrar botón siguiente si hay respuesta seleccionada
+            if (answers[question.id]) {
+                nextBtn.style.display = 'inline-block';
+                // Marcar la respuesta previamente seleccionada
+                const radio = document.querySelector(`input[value="${answers[question.id]}"]`);
+                if (radio) radio.checked = true;
+            } else {
+                nextBtn.style.display = 'none';
+            }
+        }
+        
+        function selectAnswer(questionId, value) {
+            answers[questionId] = value;
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+        
+        function selectOptionByClick(questionId, value, questionIndex, optionIndex) {
+            // Mark the radio button
+            const radio = document.getElementById(`q${questionIndex}_${optionIndex}`);
+            radio.checked = true;
+            
+            // Update the answer
+            selectAnswer(questionId, value);
+        }
+        
+        function nextQuestion() {
+            currentQuestion++;
+            showCurrentQuestion();
+        }
+        
+        function generateDiagnosis() {
+            const result = document.getElementById('diagnosisResult');
+            let diagnosis = '';
+            let recommendations = '';
+            
+            // Si es diplopía monocular
+            if (answers.monocular_binocular === 'monocular') {
+                diagnosis = `
+                    <div class="diagnosis-result">
+                        <h3>🔍 Diplopía Monocular</h3>
+                        <p><strong>Diagnóstico Probable:</strong> Causa oftalmológica</p>
+                        <p><strong>Causas Comunes:</strong></p>
+                        <ul>
+                            <li>Astigmatismo</li>
+                            <li>Cataratas</li>
+                            <li>Patología corneal</li>
+                            <li>Ojo seco</li>
+                            <li>Patología retiniana</li>
+                        </ul>
+                    </div>
+                `;
+                recommendations = '<div class="card"><p><strong>Recomendación:</strong> Derivar a oftalmología para evaluación completa.</p></div>';
+            } else {
+                // Análisis para diplopía binocular
+                diagnosis = analyzeBinocularDiplopia();
+            }
+            
+            result.innerHTML = diagnosis + recommendations;
+            
+            // Generar resumen médico
+            generateMedicalSummary();
+            
+            // Cambiar a la pestaña de diagnóstico
+            showSection('diagnosis');
+            // Fix the selector issue
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector('[onclick*="diagnosis"]').classList.add('active');
+        }
+        
+        function analyzeBinocularDiplopia() {
+            let nerve = 'Indeterminado';
+            let confidence = 'Requiere evaluación adicional';
+            let additionalTests = 'Se recomienda evaluación neuroftalmológica completa';
+            
+            // Determinar nervio afectado basado en síntomas
+            if (answers.ptosis === 'yes' && answers.pupil === 'yes') {
+                nerve = 'III Par (Oculomotor)';
+                confidence = 'ALTA';
+                additionalTests = '⚠️ <strong>URGENTE:</strong> Neuroimagen inmediata para descartar aneurisma';
+            } else if (answers.ptosis === 'yes' && answers.pupil === 'no') {
+                nerve = 'III Par (Oculomotor)';
+                confidence = 'Alta';
+                additionalTests = 'Causa probable: microvascular. Considerar neuroimagen si no hay factores de riesgo cardiovascular o si es menor de 50 años.';
+            } else if (answers.head_tilt === 'yes' && answers.gaze_direction === 'down') {
+                nerve = 'IV Par (Troclear)';
+                confidence = 'Alta';
+                additionalTests = 'Realizar prueba de los tres pasos de Parks-Bielschowsky';
+            } else if (answers.image_separation === 'horizontal' && answers.distance_near === 'distance') {
+                nerve = 'VI Par (Abducens)';
+                confidence = 'Alta';
+                additionalTests = 'Considerar neuroimagen si progresivo, bilateral o no mejora en 2 meses';
+            } else if (answers.image_separation === 'horizontal') {
+                nerve = 'VI Par (Abducens) - Probable';
+                confidence = 'Moderada';
+                additionalTests = 'Evaluar limitación de abducción y considerar neuroimagen si persiste';
+            } else if (answers.image_separation === 'vertical') {
+                nerve = 'III o IV Par';
+                confidence = 'Moderada';
+                additionalTests = 'Realizar examen de motilidad ocular detallado';
+            } else if (answers.ptosis === 'yes') {
+                nerve = 'III Par (Oculomotor) - Probable';
+                confidence = 'Moderada';
+                additionalTests = 'Evaluar función pupilar y considerar neuroimagen';
+            }
+            
+            // Determinar causas según edad
+            let ageCauses = 'Causas a considerar según contexto clínico';
+            if (answers.age === 'elderly') {
+                ageCauses = 'Causas más probables: microvascular (diabético, hipertensivo), aneurisma (si III par con pupila)';
+            } else if (answers.age === 'middle') {
+                ageCauses = 'Causas más probables: microvascular, tumor, trauma';
+            } else if (answers.age === 'young') {
+                ageCauses = 'Causas más probables: trauma, congénito (IV par), tumor, desmielinizante';
+            }
+            
+            // Aplicar regla de la pupila para III par
+            let pupilRule = '';
+            if (nerve.includes('III Par')) {
+                if (answers.pupil === 'yes') {
+                    pupilRule = `
+                        <div class="warning-box" style="background: #ffebee; border-color: #f44336;">
+                            <strong>⚠️ REGLA DE LA PUPILA - ALTO RIESGO:</strong><br>
+                            III Par CON afectación pupilar = ALTO riesgo de aneurisma<br>
+                            <strong>Requiere neuroimagen URGENTE</strong>
+                        </div>
+                    `;
+                } else {
+                    pupilRule = `
+                        <div class="warning-box" style="background: #e8f5e8; border-color: #4caf50;">
+                            <strong>✅ REGLA DE LA PUPILA - BAJO RIESGO:</strong><br>
+                            III Par SIN afectación pupilar = BAJO riesgo de aneurisma<br>
+                            Probable causa microvascular
+                        </div>
+                    `;
+                }
+            }
+            
+            return `
+                <div class="diagnosis-result">
+                    <h3>👁️ Diplopía Binocular - Análisis</h3>
+                    <p><strong>Nervio Probablemente Afectado:</strong> ${nerve}</p>
+                    <p><strong>Confianza del Diagnóstico:</strong> ${confidence}</p>
+                    <p><strong>Separación de Imágenes:</strong> ${answers.image_separation || 'No especificado'}</p>
+                </div>
+                ${pupilRule}
+                <div class="card" style="color: #2c3e50;">
+                    <h4>📊 Análisis por Edad</h4>
+                    <p>${ageCauses}</p>
+                </div>
+                <div class="card" style="color: #2c3e50;">
+                    <h4>🔬 Exámenes y Seguimiento</h4>
+                    <p>${additionalTests}</p>
+                </div>
+            `;
+        }
+        
+        function updateSimulation() {
+            const nerve = document.getElementById('nerveSelect').value;
+            const pupil = document.getElementById('pupilCheck').checked;
+            const result = document.getElementById('eyeSimulation');
+            
+            let simulation = '';
+            
+            switch(nerve) {
+                case 'cn3-complete':
+                    simulation = `
+                        <div style="display: flex; justify-content: space-around; align-items: center;">
+                            <div style="text-align: center;">
+                                <h4>Ojo Afectado</h4>
+                                <div style="width: 100px; height: 60px; background: #f8f9fa; border: 2px solid #333; border-radius: 10px; position: relative; margin: 10px;">
+                                    <div style="position: absolute; top: 0; left: 0; right: 0; height: 30px; background: #333; border-radius: 8px 8px 0 0;"></div>
+                                    <div style="position: absolute; bottom: 15px; right: 20px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                        <div style="width: ${pupil ? '15px' : '8px'}; height: ${pupil ? '15px' : '8px'}; background: black; border-radius: 50%; margin: ${pupil ? '2.5px' : '6px'};"></div>
+                                    </div>
+                                </div>
+                                <p><small>Ptosis + Ojo "abajo y afuera"${pupil ? ' + Midriasis' : ''}</small></p>
+                            </div>
+                            <div style="text-align: center;">
+                                <h4>Ojo Normal</h4>
+                                <div style="width: 100px; height: 60px; background: #f8f9fa; border: 2px solid #333; border-radius: 10px; position: relative; margin: 10px;">
+                                    <div style="position: absolute; bottom: 30px; left: 40px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                        <div style="width: 8px; height: 8px; background: black; border-radius: 50%; margin: 6px;"></div>
+                                    </div>
+                                </div>
+                                <p><small>Normal</small></p>
+                            </div>
+                        </div>
+                        <div class="card" style="color: #2c3e50;">
+                            <h4>Signos Clínicos:</h4>
+                            <ul>
+                                <li>Ptosis palpebral (párpado caído)</li>
+                                <li>Ojo desviado hacia abajo y afuera</li>
+                                <li>Diplopía horizontal u oblicua</li>
+                                ${pupil ? '<li style="color: red;"><strong>Midriasis - RIESGO DE ANEURISMA</strong></li>' : '<li style="color: green;">Pupila conservada - Probable causa microvascular</li>'}
+                            </ul>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'cn4':
+                    simulation = `
+                        <div style="display: flex; justify-content: space-around; align-items: center;">
+                            <div style="text-align: center;">
+                                <h4>Posición Compensadora</h4>
+                                <div style="transform: rotate(-15deg); margin: 20px;">
+                                    <div style="width: 100px; height: 60px; background: #f8f9fa; border: 2px solid #333; border-radius: 10px; position: relative;">
+                                        <div style="position: absolute; bottom: 35px; left: 35px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                            <div style="width: 8px; height: 8px; background: black; border-radius: 50%; margin: 6px;"></div>
+                                        </div>
+                                        <div style="position: absolute; bottom: 25px; right: 35px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                            <div style="width: 8px; height: 8px; background: black; border-radius: 50%; margin: 6px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p><small>Inclinación compensadora hacia lado sano</small></p>
+                            </div>
+                            <div style="text-align: center;">
+                                <h4>Test de Inclinación</h4>
+                                <div style="transform: rotate(15deg); margin: 20px;">
+                                    <div style="width: 100px; height: 60px; background: #f8f9fa; border: 2px solid #333; border-radius: 10px; position: relative;">
+                                        <div style="position: absolute; bottom: 40px; left: 35px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                            <div style="width: 8px; height: 8px; background: black; border-radius: 50%; margin: 6px;"></div>
+                                        </div>
+                                        <div style="position: absolute; bottom: 20px; right: 35px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                            <div style="width: 8px; height: 8px; background: black; border-radius: 50%; margin: 6px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p><small>Hipertropia evidente al inclinar hacia lado afectado</small></p>
+                            </div>
+                        </div>
+                        <div class="card" style="color: #2c3e50;">
+                            <h4>Signos Clínicos:</h4>
+                            <ul>
+                                <li>Tortícolis compensadora hacia lado sano</li>
+                                <li>Diplopía vertical/torsional que empeora mirando abajo</li>
+                                <li>Dificultad para bajar escaleras</li>
+                                <li>Test de Parks-Bielschowsky positivo</li>
+                            </ul>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'cn6':
+                    simulation = `
+                        <div style="display: flex; justify-content: space-around; align-items: center;">
+                            <div style="text-align: center;">
+                                <h4>Ojo Afectado</h4>
+                                <div style="width: 100px; height: 60px; background: #f8f9fa; border: 2px solid #333; border-radius: 10px; position: relative; margin: 10px;">
+                                    <div style="position: absolute; bottom: 30px; left: 20px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                        <div style="width: 8px; height: 8px; background: black; border-radius: 50%; margin: 6px;"></div>
+                                    </div>
+                                </div>
+                                <p><small>Desviación hacia adentro</small></p>
+                            </div>
+                            <div style="text-align: center;">
+                                <h4>Intentando Mirar Lateral</h4>
+                                <div style="width: 100px; height: 60px; background: #f8f9fa; border: 2px solid #333; border-radius: 10px; position: relative; margin: 10px;">
+                                    <div style="position: absolute; bottom: 30px; left: 25px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                        <div style="width: 8px; height: 8px; background: black; border-radius: 50%; margin: 6px;"></div>
+                                    </div>
+                                </div>
+                                <p><small>No puede abducir (ir hacia afuera)</small></p>
+                            </div>
+                        </div>
+                        <div class="card" style="color: #2c3e50;">
+                            <h4>Signos Clínicos:</h4>
+                            <ul>
+                                <li>Diplopía horizontal binocular</li>
+                                <li>Empeora mirando hacia el lado afectado</li>
+                                <li>Empeora con la visión de lejos</li>
+                                <li>Limitación de la abducción</li>
+                            </ul>
+                        </div>
+                    `;
+                    break;
+                    
+                default:
+                    simulation = `
+                        <div style="display: flex; justify-content: space-around; align-items: center;">
+                            <div style="text-align: center;">
+                                <h4>Ojo Izquierdo</h4>
+                                <div style="width: 100px; height: 60px; background: #f8f9fa; border: 2px solid #333; border-radius: 10px; position: relative; margin: 10px;">
+                                    <div style="position: absolute; bottom: 30px; left: 40px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                        <div style="width: 8px; height: 8px; background: black; border-radius: 50%; margin: 6px;"></div>
+                                    </div>
+                                </div>
+                                <p><small>Normal</small></p>
+                            </div>
+                            <div style="text-align: center;">
+                                <h4>Ojo Derecho</h4>
+                                <div style="width: 100px; height: 60px; background: #f8f9fa; border: 2px solid #333; border-radius: 10px; position: relative; margin: 10px;">
+                                    <div style="position: absolute; bottom: 30px; left: 40px; width: 20px; height: 20px; background: brown; border-radius: 50%;">
+                                        <div style="width: 8px; height: 8px; background: black; border-radius: 50%; margin: 6px;"></div>
+                                    </div>
+                                </div>
+                                <p><small>Normal</small></p>
+                            </div>
+                        </div>
+                        <div class="card" style="color: #2c3e50;">
+                            <h4>Movimientos Oculares Normales</h4>
+                            <p>Ambos ojos se mueven coordinadamente en todas las direcciones sin diplopía.</p>
+                        </div>
+                    `;
+            }
+            
+            result.innerHTML = simulation;
+        }
+        
+        function generateMedicalSummary() {
+            const summaryDiv = document.getElementById('medicalSummary');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            if (Object.keys(answers).length === 0) {
+                summaryDiv.innerHTML = '<p>Complete la evaluación para generar el resumen médico.</p>';
+                copyBtn.style.display = 'none';
+                return;
+            }
+            
+            let summary = `Evaluación de diplopía\n\n`;
+            
+            // Tipo de diplopía
+            if (answers.monocular_binocular === 'monocular') {
+                summary += `• Diplopía monocular: Sí\n`;
+                summary += `• Diplopía binocular: No\n\n`;
+                summary += `Impresión: Causa oftalmológica probable\n`;
+                summary += `Plan: Derivar a oftalmología\n`;
+            } else {
+                summary += `• Diplopía monocular: No\n`;
+                summary += `• Diplopía binocular: Sí\n\n`;
+                
+                // Características de la diplopía
+                if (answers.image_separation) {
+                    const separationText = {
+                        'horizontal': 'Horizontal',
+                        'vertical': 'Vertical', 
+                        'oblique': 'Oblicua',
+                        'torsional': 'Torsional'
+                    };
+                    summary += `• Separación de imágenes: ${separationText[answers.image_separation]}\n`;
+                }
+                
+                if (answers.distance_near) {
+                    const distanceText = {
+                        'distance': 'Empeora de lejos',
+                        'near': 'Empeora de cerca',
+                        'equal': 'Igual en ambas distancias'
+                    };
+                    summary += `• Variación con distancia: ${distanceText[answers.distance_near]}\n`;
+                }
+                
+                if (answers.gaze_direction && answers.gaze_direction !== 'none') {
+                    const gazeText = {
+                        'up': 'Empeora mirando arriba',
+                        'down': 'Empeora mirando abajo',
+                        'left': 'Empeora mirando izquierda',
+                        'right': 'Empeora mirando derecha'
+                    };
+                    summary += `• Variación con dirección de mirada: ${gazeText[answers.gaze_direction]}\n`;
+                }
+                
+                // Signos asociados
+                summary += `\nSignos asociados:\n`;
+                summary += `• Ptosis palpebral: ${answers.ptosis === 'yes' ? 'Sí' : 'No'}\n`;
+                summary += `• Midriasis/alteración pupilar: ${answers.pupil === 'yes' ? 'Sí' : 'No'}\n`;
+                summary += `• Tortícolis compensadora: ${answers.head_tilt === 'yes' ? 'Sí' : 'No'}\n\n`;
+                
+                // Características del paciente
+                if (answers.age) {
+                    const ageText = {
+                        'young': 'Menor de 40 años',
+                        'middle': '40-60 años',
+                        'elderly': 'Mayor de 60 años'
+                    };
+                    summary += `• Edad: ${ageText[answers.age]}\n`;
+                }
+                
+                if (answers.onset) {
+                    const onsetText = {
+                        'acute': 'Agudo (horas-días)',
+                        'subacute': 'Subagudo (semanas)',
+                        'chronic': 'Crónico (meses-años)'
+                    };
+                    summary += `• Inicio: ${onsetText[answers.onset]}\n\n`;
+                }
+                
+                // Impresión diagnóstica
+                summary += `Impresión diagnóstica:\n`;
+                
+                if (answers.ptosis === 'yes' && answers.pupil === 'yes') {
+                    summary += `• Parálisis III par craneal con afectación pupilar\n`;
+                    summary += `• Alto riesgo de aneurisma - neuroimagen urgente\n`;
+                } else if (answers.ptosis === 'yes' && answers.pupil === 'no') {
+                    summary += `• Parálisis III par craneal sin afectación pupilar\n`;
+                    summary += `• Probable causa microvascular\n`;
+                } else if (answers.head_tilt === 'yes' && answers.gaze_direction === 'down') {
+                    summary += `• Parálisis IV par craneal (Troclear)\n`;
+                } else if (answers.image_separation === 'horizontal') {
+                    summary += `• Probable parálisis VI par craneal (Abducens)\n`;
+                } else {
+                    summary += `• Parálisis de nervio craneal\n`;
+                }
+            }
+            
+            // Mostrar el resumen
+            summaryDiv.innerHTML = `
+                <div class="card" style="color: #2c3e50;">
+                    <h3>📋 Resumen para Nota Médica</h3>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; font-family: monospace; white-space: pre-line; border: 1px solid #dee2e6;" id="summaryText">${summary}</div>
+                </div>
+            `;
+            
+            copyBtn.style.display = 'inline-block';
+        }
+        
+        function copyToClipboard() {
+            const summaryText = document.getElementById('summaryText').textContent;
+            
+            // Usar la API moderna de Clipboard si está disponible
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(summaryText).then(() => {
+                    showCopyFeedback('✅ Resumen copiado al portapapeles');
+                }).catch(() => {
+                    fallbackCopyTextToClipboard(summaryText);
+                });
+            } else {
+                // Fallback para navegadores más antiguos
+                fallbackCopyTextToClipboard(summaryText);
+            }
+        }
+        
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showCopyFeedback('✅ Resumen copiado al portapapeles');
+            } catch (err) {
+                showCopyFeedback('❌ Error al copiar. Seleccione el texto manualmente.');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+        
+        function showCopyFeedback(message) {
+            const btn = document.getElementById('copyBtn');
+            const originalText = btn.textContent;
+            btn.textContent = message;
+            btn.style.background = message.includes('✅') ? '#27ae60' : '#e74c3c';
+            
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 2000);
+        }
+        
+        // Manejar teclas
+        document.addEventListener('keydown', function(event) {
+            // Solo funciona en la sección de evaluación
+            if (!document.getElementById('assessment').classList.contains('active')) {
+                return;
+            }
+            
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                
+                const nextBtn = document.getElementById('nextBtn');
+                const diagnosisBtn = document.getElementById('diagnosisBtn');
+                
+                // Priorizar el botón "Siguiente" si está visible
+                if (nextBtn && nextBtn.style.display !== 'none' && nextBtn.offsetParent !== null) {
+                    nextQuestion();
+                } else if (diagnosisBtn && diagnosisBtn.style.display !== 'none' && diagnosisBtn.offsetParent !== null) {
+                    generateDiagnosis();
+                }
+            }
+            
+            // Navegación con números (1-9)
+            if (event.key >= '1' && event.key <= '9') {
+                const optionIndex = parseInt(event.key) - 1;
+                const radioButtons = document.querySelectorAll(`input[name="q${currentQuestion}"]`);
+                
+                if (optionIndex < radioButtons.length) {
+                    event.preventDefault();
+                    const radio = radioButtons[optionIndex];
+                    radio.checked = true;
+                    
+                    // Obtener los datos de la opción
+                    const validQuestions = questions.filter(q => !q.condition || q.condition());
+                    const question = validQuestions[currentQuestion];
+                    const option = question.options[optionIndex];
+                    
+                    selectAnswer(question.id, option.value);
+                }
+            }
+        });
+        
+        function showExperimentalSection(sectionId) {
+            // Ocultar todas las subsecciones experimentales
+            document.querySelectorAll('.experimental-subsection').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Remover clase active de pestañas experimentales
+            document.getElementById('refTab').classList.remove('active');
+            document.getElementById('reverseTab').classList.remove('active');
+            document.getElementById('parksTab').classList.remove('active');
+            
+            // Mostrar la subsección seleccionada
+            document.getElementById(sectionId).style.display = 'block';
+            
+            // Agregar clase active a la pestaña correspondiente
+            if (sectionId === 'reference') {
+                document.getElementById('refTab').classList.add('active');
+            } else if (sectionId === 'reverse') {
+                document.getElementById('reverseTab').classList.add('active');
+            } else if (sectionId === 'parks') {
+                document.getElementById('parksTab').classList.add('active');
+                updateParksSimulation(); // Inicializar simulación
+            }
+        }
+        
+        function updateParksSimulation() {
+            const caseType = document.getElementById('parksCase').value;
+            
+            // Actualizar cada paso del test
+            updateParksStep('step1', caseType, 'primary');
+            updateParksStep('step2-left', caseType, 'left');
+            updateParksStep('step2-right', caseType, 'right');
+            updateParksStep('step3-left', caseType, 'tilt-left');
+            updateParksStep('step3-right', caseType, 'tilt-right');
+        }
+        
+        function updateParksStep(elementId, caseType, gazeDirection) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+            
+            let leftEyeOffset = 0;
+            let rightEyeOffset = 0;
+            
+            if (caseType === 'cn4-right') {
+                // Parálisis del oblicuo superior derecho
+                switch(gazeDirection) {
+                    case 'primary':
+                        rightEyeOffset = -5; // Ojo derecho más alto
+                        break;
+                    case 'left':
+                        rightEyeOffset = -8; // Empeora mirando izquierda
+                        break;
+                    case 'right':
+                        rightEyeOffset = -3; // Mejora mirando derecha
+                        break;
+                    case 'tilt-left':
+                        rightEyeOffset = -2; // Mejora inclinando izquierda
+                        break;
+                    case 'tilt-right':
+                        rightEyeOffset = -10; // Empeora inclinando derecha
+                        break;
+                }
+            } else if (caseType === 'cn4-left') {
+                // Parálisis del oblicuo superior izquierdo
+                switch(gazeDirection) {
+                    case 'primary':
+                        leftEyeOffset = -5; // Ojo izquierdo más alto
+                        break;
+                    case 'left':
+                        leftEyeOffset = -3; // Mejora mirando izquierda
+                        break;
+                    case 'right':
+                        leftEyeOffset = -8; // Empeora mirando derecha
+                        break;
+                    case 'tilt-left':
+                        leftEyeOffset = -10; // Empeora inclinando izquierda
+                        break;
+                    case 'tilt-right':
+                        leftEyeOffset = -2; // Mejora inclinando derecha
+                        break;
+                }
+            }
+            
+            container.innerHTML = `
+                <div class="parks-eye" style="transform: translateY(${leftEyeOffset}px);">
+                    <div class="parks-pupil"></div>
+                </div>
+                <div class="parks-eye" style="transform: translateY(${rightEyeOffset}px);">
+                    <div class="parks-pupil"></div>
+                </div>
+            `;
+        }
+        
+        function evaluateParksTest() {
+            const caseType = document.getElementById('parksCase').value;
+            const step1 = document.querySelector('input[name="parks1"]:checked')?.value;
+            const step2 = document.querySelector('input[name="parks2"]:checked')?.value;
+            const step3 = document.querySelector('input[name="parks3"]:checked')?.value;
+            
+            if (!step1 || !step2 || !step3) {
+                alert('Por favor complete todos los pasos del test');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('parksResult');
+            let diagnosis = '';
+            let explanation = '';
+            let isCorrect = false;
+            
+            if (caseType === 'normal') {
+                isCorrect = (step1 === 'neither' && step2 === 'same' && step3 === 'same');
+                diagnosis = 'Normal';
+                explanation = 'No hay parálisis del oblicuo superior.';
+            } else if (caseType === 'cn4-right') {
+                isCorrect = (step1 === 'right' && step2 === 'left' && step3 === 'right');
+                diagnosis = 'Parálisis del IV par craneal derecho';
+                explanation = 'El ojo derecho está más alto, empeora mirando izquierda (músculo paralizado), y empeora inclinando hacia el lado afectado.';
+            } else if (caseType === 'cn4-left') {
+                isCorrect = (step1 === 'left' && step2 === 'right' && step3 === 'left');
+                diagnosis = 'Parálisis del IV par craneal izquierdo';
+                explanation = 'El ojo izquierdo está más alto, empeora mirando derecha (músculo paralizado), y empeora inclinando hacia el lado afectado.';
+            }
+            
+            const correctnessColor = isCorrect ? '#27ae60' : '#e74c3c';
+            const correctnessText = isCorrect ? '✅ ¡Correcto!' : '❌ Incorrecto';
+            
+            resultDiv.innerHTML = `
+                <div class="diagnosis-result" style="background: ${correctnessColor}; margin: 20px 0;">
+                    <h3>${correctnessText}</h3>
+                    <p><strong>Diagnóstico:</strong> ${diagnosis}</p>
+                    <p><strong>Explicación:</strong> ${explanation}</p>
+                    
+                    <div style="margin-top: 15px; padding: 15px; background: rgba(255,255,255,0.2); border-radius: 8px;">
+                        <h4>Regla mnemotécnica del Test de Parks:</h4>
+                        <p><strong>"El músculo paralizado es el que más trabajaría en esa posición"</strong></p>
+                        <ul style="margin-top: 10px;">
+                            <li>Paso 1: Identifica el ojo hipertrópico</li>
+                            <li>Paso 2: La hipertropia empeora hacia el lado del músculo paralizado</li>
+                            <li>Paso 3: Empeora inclinando hacia el lado del músculo paralizado</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            resultDiv.style.display = 'block';
+        }
+        
+        // Variables para el control de zoom y pan
+        let zoomLevel = 1;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let imageTranslateX = 0;
+        let imageTranslateY = 0;
+        
+        // Funciones para el overlay de anatomía
+        function toggleAnatomyOverlay() {
+            const overlay = document.getElementById('anatomyOverlay');
+            overlay.classList.toggle('active');
+            
+            if (overlay.classList.contains('active')) {
+                // Resetear zoom y posición al abrir
+                resetImageTransform();
+                // Agregar event listeners para zoom y drag
+                const img = document.getElementById('anatomyImage');
+                img.addEventListener('wheel', handleImageZoom);
+                img.addEventListener('mousedown', startImageDrag);
+                img.addEventListener('mousemove', handleImageDrag);
+                img.addEventListener('mouseup', stopImageDrag);
+                img.addEventListener('mouseleave', stopImageDrag);
+            }
+        }
+        
+        function closeAnatomyOverlay(event) {
+            const overlay = document.getElementById('anatomyOverlay');
+            overlay.classList.remove('active');
+            
+            // Remover event listeners
+            const img = document.getElementById('anatomyImage');
+            img.removeEventListener('wheel', handleImageZoom);
+            img.removeEventListener('mousedown', startImageDrag);
+            img.removeEventListener('mousemove', handleImageDrag);
+            img.removeEventListener('mouseup', stopImageDrag);
+            img.removeEventListener('mouseleave', stopImageDrag);
+        }
+        
+        function resetImageTransform() {
+            zoomLevel = 1;
+            imageTranslateX = 0;
+            imageTranslateY = 0;
+            updateImageTransform();
+        }
+        
+        function updateImageTransform() {
+            const img = document.getElementById('anatomyImage');
+            img.style.transform = `scale(${zoomLevel}) translate(${imageTranslateX}px, ${imageTranslateY}px)`;
+        }
+        
+        function handleImageZoom(event) {
+            event.preventDefault();
+            
+            const zoomSpeed = 0.1;
+            const minZoom = 0.5;
+            const maxZoom = 3;
+            
+            if (event.deltaY < 0) {
+                // Zoom in
+                zoomLevel = Math.min(zoomLevel + zoomSpeed, maxZoom);
+            } else {
+                // Zoom out
+                zoomLevel = Math.max(zoomLevel - zoomSpeed, minZoom);
+            }
+            
+            updateImageTransform();
+        }
+        
+        function startImageDrag(event) {
+            if (zoomLevel > 1) {
+                isDragging = true;
+                dragStartX = event.clientX - imageTranslateX;
+                dragStartY = event.clientY - imageTranslateY;
+                event.preventDefault();
+            }
+        }
+        
+        function handleImageDrag(event) {
+            if (isDragging && zoomLevel > 1) {
+                imageTranslateX = event.clientX - dragStartX;
+                imageTranslateY = event.clientY - dragStartY;
+                updateImageTransform();
+            }
+        }
+        
+        function stopImageDrag() {
+            isDragging = false;
+        }
+        
+        function generateReverseSymptoms() {
+            const nerveSelection = document.getElementById('nerveSelection').value;
+            const resultsDiv = document.getElementById('reverseResults');
+            
+            if (!nerveSelection) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+            
+            let symptoms = '';
+            let patientProfile = '';
+            let clinicalPearls = '';
+            let diagnosticTests = '';
+            
+            switch(nerveSelection) {
+                case 'cn3-complete':
+                    symptoms = `
+                        <h4 style="color: #2c3e50;">👁️ Síntomas Esperados:</h4>
+                        <div class="symptom-grid">
+                            <div class="card" style="background: #ffebee;">
+                                <h5 style="color: #2c3e50;">⚠️ Síntomas Cardinales</h5>
+                                <ul>
+                                    <li>• Ptosis palpebral completa</li>
+                                    <li>• Midriasis (pupila dilatada)</li>
+                                    <li>• Ojo "abajo y afuera"</li>
+                                    <li>• Diplopía horizontal/oblicua</li>
+                                    <li>• Ausencia de acomodación</li>
+                                </ul>
+                            </div>
+                            <div class="card" style="color: #2c3e50;">
+                                <h5 style="color: #2c3e50;">🔍 Limitaciones de Movimiento</h5>
+                                <ul>
+                                    <li>• No puede mirar arriba</li>
+                                    <li>• No puede mirar abajo</li>
+                                    <li>• No puede mirar hacia adentro</li>
+                                    <li>• Solo conserva abducción (VI par)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                    patientProfile = `
+                        <h4 style="color: #2c3e50;">👥 Perfil del Paciente:</h4>
+                        <p><strong>ALTA SOSPECHA DE ANEURISMA</strong> - Requiere neuroimagen URGENTE</p>
+                        <ul>
+                            <li>• Cualquier edad (aneurisma no respeta edad)</li>
+                            <li>• Inicio agudo (horas)</li>
+                            <li>• Puede asociarse a cefalea intensa</li>
+                            <li>• Antecedente de HSA en 20% de casos</li>
+                        </ul>
+                    `;
+                    break;
+                    
+                case 'cn3-partial':
+                    symptoms = `
+                        <h4 style="color: #2c3e50;">👁️ Síntomas Esperados:</h4>
+                        <div class="symptom-grid">
+                            <div class="card" style="background: #e8f5e8;">
+                                <h5 style="color: #2c3e50;">✓ Síntomas Presentes</h5>
+                                <ul>
+                                    <li>• Ptosis palpebral (variable)</li>
+                                    <li>• Diplopía horizontal/vertical</li>
+                                    <li>• Limitación de movimientos oculares</li>
+                                    <li>• Posición anormal del ojo</li>
+                                </ul>
+                            </div>
+                            <div class="card" style="background: #f0f8ff;">
+                                <h5 style="color: #2c3e50;">✗ Pupila NORMAL</h5>
+                                <ul>
+                                    <li>• Tamaño pupilar conservado</li>
+                                    <li>• Reflejo fotomotor presente</li>
+                                    <li>• Acomodación conservada</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                    patientProfile = `
+                        <h4 style="color: #2c3e50;">👥 Perfil del Paciente:</h4>
+                        <p><strong>BAJO RIESGO DE ANEURISMA</strong> - Probable causa microvascular</p>
+                        <ul>
+                            <li>• Edad > 50 años (típicamente)</li>
+                            <li>• Diabetes mellitus o hipertensión</li>
+                            <li>• Inicio subagudo (días)</li>
+                            <li>• Puede mejorar espontáneamente en 2-3 meses</li>
+                        </ul>
+                    `;
+                    break;
+                    
+                case 'cn4':
+                    symptoms = `
+                        <h4 style="color: #2c3e50;">👁️ Síntomas Esperados:</h4>
+                        <div class="symptom-grid">
+                            <div class="card" style="background: #fff3cd;">
+                                <h5 style="color: #2c3e50;">🔄 Síntomas Característicos</h5>
+                                <ul>
+                                    <li>• Diplopía vertical/torsional</li>
+                                    <li>• Tortícolis compensadora</li>
+                                    <li>• Hipertropia del ojo afectado</li>
+                                    <li>• Empeora mirando abajo</li>
+                                    <li>• Dificultad para bajar escaleras</li>
+                                </ul>
+                            </div>
+                            <div class="card" style="color: #2c3e50;">
+                                <h5 style="color: #2c3e50;">🧪 Test de Parks-Bielschowsky</h5>
+                                <ul>
+                                    <li>• Hipertropia aumenta mirando hacia músculo paralizado</li>
+                                    <li>• Empeora inclinando cabeza hacia lado afectado</li>
+                                    <li>• Mejora inclinando hacia lado sano</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                    patientProfile = `
+                        <h4 style="color: #2c3e50;">👥 Perfil del Paciente:</h4>
+                        <p><strong>CAUSA MÁS VARIABLE</strong> - Depende de la edad</p>
+                        <ul>
+                            <li>• <strong>Niños/Jóvenes:</strong> Congénito (38%), trauma</li>
+                            <li>• <strong>Adultos:</strong> Trauma, microvascular</li>
+                            <li>• Inicio puede ser gradual si es congénito</li>
+                            <li>• Historia de inclinación de cabeza desde niñez</li>
+                        </ul>
+                    `;
+                    break;
+                    
+                case 'cn6':
+                    symptoms = `
+                        <h4 style="color: #2c3e50;">👁️ Síntomas Esperados:</h4>
+                        <div class="symptom-grid">
+                            <div class="card" style="background: #e3f2fd;">
+                                <h5 style="color: #2c3e50;">➡️ Síntomas Direccionales</h5>
+                                <ul>
+                                    <li>• Diplopía horizontal exclusivamente</li>
+                                    <li>• Empeora mirando hacia lado afectado</li>
+                                    <li>• Empeora con visión de lejos</li>
+                                    <li>• Mejora con visión de cerca</li>
+                                    <li>• Esotropia (ojo hacia adentro)</li>
+                                </ul>
+                            </div>
+                            <div class="card" style="color: #2c3e50;">
+                                <h5 style="color: #2c3e50;">🚫 Limitaciones</h5>
+                                <ul>
+                                    <li>• No puede abducir (ir hacia afuera)</li>
+                                    <li>• Movimientos verticales normales</li>
+                                    <li>• Pupila siempre normal</li>
+                                    <li>• Sin ptosis</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                    patientProfile = `
+                        <h4 style="color: #2c3e50;">👥 Perfil del Paciente:</h4>
+                        <p><strong>CAUSA FRECUENTE:</strong> Microvascular en adultos mayores</p>
+                        <ul>
+                            <li>• <strong>Ancianos:</strong> Diabetes, hipertensión (45%)</li>
+                            <li>• <strong>Jóvenes:</strong> Trauma (15%), desmielinizante</li>
+                            <li>• Inicio típicamente agudo</li>
+                            <li>• Recuperación espontánea en 2-3 meses si es microvascular</li>
+                        </ul>
+                    `;
+                    break;
+                    
+                case 'multiple':
+                    symptoms = `
+                        <h4 style="color: #2c3e50;">👁️ Síntomas Esperados:</h4>
+                        <div class="card" style="background: #fce4ec;">
+                            <h5>⚠️ Síndrome del Seno Cavernoso</h5>
+                            <div class="symptom-grid">
+                                <div>
+                                    <h6 style="color: #2c3e50;">Nervios Oculomotores:</h6>
+                                    <ul>
+                                        <li>• III, IV, VI pares afectados</li>
+                                        <li>• Oftalmoplejía completa</li>
+                                        <li>• Ptosis + midriasis</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h6 style="color: #2c3e50;">Nervio Trigémino:</h6>
+                                    <ul>
+                                        <li>• Hipoestesia V1, V2</li>
+                                        <li>• Dolor facial</li>
+                                        <li>• Reflejo corneal ausente</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h6 style="color: #2c3e50;">Síndrome de Horner:</h6>
+                                    <ul>
+                                        <li>• Ptosis parcial adicional</li>
+                                        <li>• Miosis (pupila pequeña)</li>
+                                        <li>• Anhidrosis facial</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    patientProfile = `
+                        <h4 style="color: #2c3e50;">👥 Perfil del Paciente:</h4>
+                        <p><strong>CAUSA SERIA</strong> - Requiere investigación urgente</p>
+                        <ul>
+                            <li>• <strong>Tumoral (63%):</strong> Meningioma, adenoma hipofisario</li>
+                            <li>• <strong>Vascular (20%):</strong> Aneurisma carótido-cavernoso</li>
+                            <li>• <strong>Inflamatorio (13%):</strong> Síndrome de Tolosa-Hunt</li>
+                            <li>• Progresión típicamente subaguda</li>
+                            <li>• Puede asociarse a cefalea y vómitos</li>
+                        </ul>
+                    `;
+                    break;
+            }
+            
+            // Generar tests diagnósticos recomendados
+            diagnosticTests = `
+                <h4 style="color: #2c3e50;">🧪 Examenes Diagnósticos Recomendados:</h4>
+                <div class="card" style="color: #2c3e50;">
+                    ${nerveSelection.includes('cn3') && nerveSelection.includes('complete') ? 
+                        '<p style="color: #d32f2f;"><strong>URGENTE:</strong> AngioTC o AngioRM inmediata</p>' : ''}
+                    <ul>
+                        <li>• <strong>Neuroimagen:</strong> ${nerveSelection === 'multiple' ? 'RM con gadolinio (seno cavernoso)' : 'TC/RM cerebral'}</li>
+                        <li>• <strong>Laboratorio:</strong> Glucosa, HbA1c, VSG</li>
+                        ${nerveSelection === 'cn4' ? '<li>• <strong>Test de Parks-Bielschowsky</strong></li>' : ''}
+                        ${nerveSelection === 'multiple' ? '<li>• <strong>Punción lumbar</strong> si se sospecha inflamatorio</li>' : ''}
+                        <li>• <strong>Seguimiento:</strong> Evaluación en 2-4 semanas</li>
+                    </ul>
+                </div>
+            `;
+            
+            // Generar perlas clínicas
+            clinicalPearls = `
+                <h4 style="color: #2c3e50;">💫 Perlas Clínicas:</h4>
+                <div class="warning-box">
+                    ${nerveSelection === 'cn3-complete' ? 
+                        '<p><strong>Regla de Oro:</strong> III par + pupila = aneurisma hasta demostrar lo contrario</p>' : ''}
+                    ${nerveSelection === 'cn3-partial' ? 
+                        '<p><strong>Regla de la Pupila:</strong> III par sin pupila = bajo riesgo aneurismático</p>' : ''}
+                    ${nerveSelection === 'cn4' ? 
+                        '<p><strong>Recuerda:</strong> IV par es el único que se decusa completamente</p>' : ''}
+                    ${nerveSelection === 'cn6' ? 
+                        '<p><strong>Tip:</strong> VI par tiene el curso más largo, por eso es vulnerable</p>' : ''}
+                    ${nerveSelection === 'multiple' ? 
+                        '<p><strong>Clave:</strong> Múltiples nervios = lesión del seno cavernoso</p>' : ''}
+                </div>
+            `;
+            
+            resultsDiv.innerHTML = `
+                <div class="card" style="background: #f8f9fa; color: #2c3e50;">
+                    <h3 style="color: #2c3e50;">🔄 Algoritmo Inverso: ${document.getElementById('nerveSelection').selectedOptions[0].text}</h3>
+                    ${symptoms}
+                    ${patientProfile}
+                    ${diagnosticTests}
+                    ${clinicalPearls}
+                </div>
+            `;
+            
+            resultsDiv.style.display = 'block';
+        }
+        
+        // Cerrar con tecla ESC
+        document.addEventListener('keydown', function(event) {
+            // Manejar ESC para cerrar overlay de anatomía
+            if (event.key === 'Escape') {
+                const overlay = document.getElementById('anatomyOverlay');
+                if (overlay.classList.contains('active')) {
+                    overlay.classList.remove('active');
+                    return;
+                }
+            }
+            
+            // Solo funciona en la sección de evaluación para navegación
+            if (!document.getElementById('assessment').classList.contains('active')) {
+                return;
+            }
+            
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                
+                const nextBtn = document.getElementById('nextBtn');
+                const diagnosisBtn = document.getElementById('diagnosisBtn');
+                
+                // Priorizar el botón "Siguiente" si está visible
+                if (nextBtn && nextBtn.style.display !== 'none' && nextBtn.offsetParent !== null) {
+                    nextQuestion();
+                } else if (diagnosisBtn && diagnosisBtn.style.display !== 'none' && diagnosisBtn.offsetParent !== null) {
+                    generateDiagnosis();
+                }
+            }
+            
+            // Navegación con números (1-9)
+            if (event.key >= '1' && event.key <= '9') {
+                const optionIndex = parseInt(event.key) - 1;
+                const radioButtons = document.querySelectorAll(`input[name="q${currentQuestion}"]`);
+                
+                if (optionIndex < radioButtons.length) {
+                    event.preventDefault();
+                    const radio = radioButtons[optionIndex];
+                    radio.checked = true;
+                    
+                    // Obtener los datos de la opción
+                    const validQuestions = questions.filter(q => !q.condition || q.condition());
+                    const question = validQuestions[currentQuestion];
+                    const option = question.options[optionIndex];
+                    
+                    selectAnswer(question.id, option.value);
+                }
+            }
+        });
+        
+        // Inicializar la primera pregunta al cargar
+        window.onload = function() {
+            showCurrentQuestion();
+            // Inicializar pestaña experimental por defecto
+            showExperimentalSection('reference');
+        };
+    </script>
+</body>
+</html>
